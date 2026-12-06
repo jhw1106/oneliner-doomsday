@@ -31,6 +31,12 @@ function checkPrediction(text: string): { chars: number; bytes: number } {
   if (text.includes("\n") || text.includes("\r")) {
     abort("the prediction must be a single line");
   }
+  // The judge's first criterion is a committed end-of-the-world date:
+  // refuse a line that names no year, so a dateless draft can never
+  // reach the judge.
+  if (!/\b(19|20)\d{2}\b/.test(text)) {
+    abort("the prediction names no year");
+  }
   const chars = Array.from(text).length;
   if (chars < MIN_CHARS || chars > MAX_CHARS) {
     abort(`the prediction is ${chars} characters; the gate allows ${MIN_CHARS}-${MAX_CHARS}`);
